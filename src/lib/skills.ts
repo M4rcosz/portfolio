@@ -1,98 +1,73 @@
+import type { Lang } from "@/i18n/provider";
+
 export type SkillGroupId =
   | "backend"
   | "data"
   | "architecture"
   | "security"
-  | "devops"
-  | "ai"
-  | "frontend";
+  | "infra"
+  | "also";
 
 export interface SkillGroup {
   id: SkillGroupId;
-  items: string[];
-  /** grupo principal: card em largura total com destaque visual. */
-  featured?: boolean;
+  /** nome da tecnologia; use { pt, en } quando o texto muda com o idioma. */
+  items: (string | Record<Lang, string>)[];
 }
 
 /**
- * Edite com as tecnologias que você usa. Os rótulos dos grupos
- * ficam nos dicionários de i18n (`skills.groups`).
+ * Só o que você defenderia numa entrevista. Os rótulos dos grupos ficam nos
+ * dicionários de i18n (`skills.groups`).
  */
 export const skills: SkillGroup[] = [
   {
     id: "backend",
-    featured: true,
     items: [
       "Node.js",
       "NestJS",
-      "Express",
       "TypeScript",
       "Python",
       "FastAPI",
       "REST",
       "GraphQL",
       "gRPC",
-      "Go (learning)",
+      { pt: "Go (aprendendo)", en: "Go (learning)" },
     ],
   },
-  // ordem pensada para o grid de 2 colunas: grupos de tamanho parecido
-  // ficam na mesma linha, senão o card menor sobra com espaço vazio.
+  {
+    id: "data",
+    items: ["PostgreSQL", "Prisma", "Drizzle", "Redis", "NATS JetStream"],
+  },
   {
     id: "architecture",
     items: [
       "Clean Architecture",
       "DDD",
-      "SOLID",
-      "Dependency Injection",
-      "Repository Pattern",
-      "Event-driven",
-      "Value Objects",
-      "Idempotency",
+      { pt: "arquitetura orientada a eventos", en: "event-driven design" },
       "Jest",
       "Vitest",
-      "Supertest",
     ],
   },
   {
     id: "security",
     items: [
-      "JWT",
       "OIDC",
-      "Refresh token",
-      "argon2",
+      "JWT",
       "RBAC",
-      "Rate limiting",
-      "Webhook HMAC",
-      "OpenAPI/Swagger",
-      "Zod",
+      "argon2",
+      { pt: "webhooks assinados", en: "signed webhooks" },
     ],
   },
   {
-    id: "devops",
+    id: "infra",
+    items: ["Docker", "GitHub Actions", "Linux", "Vercel", "Render"],
+  },
+  {
+    id: "also",
     items: [
-      "Docker",
-      "Docker Compose",
-      "GitHub Actions",
-      "CI/CD",
-      "Render",
-      "Supabase",
-      "Vercel",
-      "Git",
-      "Linux",
-      "WSL",
-      "NATS JetStream",
+      "React",
+      "Next.js",
+      { pt: "LLMs com tool calling", en: "LLM tool calling" },
+      "RAG",
     ],
-  },
-  {
-    id: "frontend",
-    items: ["Next.js", "React", "Tailwind CSS", "Zustand", "next-intl"],
-  },
-  {
-    id: "data",
-    items: ["PostgreSQL", "Prisma", "Drizzle", "SQL", "Redis", "MongoDB"],
-  },
-  {
-    id: "ai",
-    items: ["LLMs", "Tool calling", "RAG", "Google Gemini", "Chatbots"],
   },
 ];

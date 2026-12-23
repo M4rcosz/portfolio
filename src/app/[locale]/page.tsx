@@ -6,7 +6,6 @@ import { Skills } from "@/components/sections/skills";
 import { Contact } from "@/components/sections/contact";
 import { projects } from "@/lib/projects";
 import { getRepoStats, type RepoStats } from "@/lib/github";
-import { isPreviewReachable } from "@/lib/preview";
 
 /**
  * Combina os stats de vários repos de um projeto: soma os commits, usa o
@@ -33,27 +32,12 @@ export default async function Home() {
       const all = await Promise.all(
         repos.map((r) => getRepoStats(r.url, r.ref)),
       );
-      return [p.title, combineStats(all)] as const;
+      return [p.slug, combineStats(all)] as const;
     }),
   );
   const repoStats: Record<string, RepoStats> = {};
-  for (const [title, stats] of statsResults) {
-    if (stats) repoStats[title] = stats;
-  }
-
-  // Verifica no servidor se cada `previewUrl` está no ar antes de tentar o
-  // iframe ao vivo no cliente (ver src/lib/preview.ts). Deploy fora do ar =>
-  // card degrada para o layout sem preview, sem ícone quebrado.
-  const previewProjects = projects.filter((p) => p.previewUrl);
-  const previewResults = await Promise.all(
-    previewProjects.map(
-      async (p) =>
-        [p.previewUrl as string, await isPreviewReachable(p.previewUrl as string)] as const,
-    ),
-  );
-  const previewAvailability: Record<string, boolean> = {};
-  for (const [url, available] of previewResults) {
-    previewAvailability[url] = available;
+  for (const [slug, stats] of statsResults) {
+    if (stats) repoStats[slug] = stats;
   }
 
   // Repos privados nunca vão para o cliente (nem no bundle, nem no payload).
@@ -63,10 +47,10 @@ export default async function Home() {
 
   return (
     <>
-      <Hero />
-      <About />
+      <Hero projects={publicProjects} repoStats={repoStats} />
+      <Projects projects={publicProjects} />
       <Experience />
-      <Projects projects={publicProjects} repoStats={repoStats} previewAvailability={previewAvailability} />
+      <About />
       <Skills />
       <Contact />
     </>

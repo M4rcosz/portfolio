@@ -3,17 +3,36 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Download, ExternalLink, Eye, FileText, X } from "lucide-react";
+import { Download, ExternalLink, FileText, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useMounted } from "@/lib/use-mounted";
 import { site } from "@/lib/site";
 import { buttonVariants } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/provider";
+import { OPEN_RESUME } from "@/components/command-palette";
 
-export function ResumePreview() {
+export function ResumePreview({
+  className,
+  variant = "default",
+  listen = false,
+}: {
+  className?: string;
+  variant?: "default" | "outline";
+  /** só uma instância escuta o evento global da paleta (evita dois painéis). */
+  listen?: boolean;
+}) {
   const { lang, t } = useLanguage();
   const resume = site.resume[lang];
+  const mounted = useMounted();
   const [open, setOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!listen) return;
+    const show = () => setOpen(true);
+    window.addEventListener(OPEN_RESUME, show);
+    return () => window.removeEventListener(OPEN_RESUME, show);
+  }, [listen]);
 
   // Esc para fechar + trava o scroll do body enquanto aberto
   React.useEffect(() => {
@@ -35,20 +54,19 @@ export function ResumePreview() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={cn(buttonVariants({ variant: "secondary", size: "lg" }))}
+        className={cn(buttonVariants({ variant, size: "lg" }), className)}
       >
-        <Eye />
         {t.hero.ctaResume}
       </button>
 
-      {typeof document !== "undefined" &&
+      {mounted &&
         createPortal(
           <AnimatePresence>
             {open && (
               <div className="fixed inset-0 z-[60]">
                 {/* backdrop */}
                 <motion.div
-                  className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+                  className="absolute inset-0 bg-background/85"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
@@ -60,7 +78,7 @@ export function ResumePreview() {
                   role="dialog"
                   aria-modal="true"
                   aria-label={t.resume.title}
-                  className="absolute right-0 top-0 flex h-full w-full flex-col border-l border-border bg-card shadow-2xl sm:w-[min(92vw,880px)]"
+                  className="absolute right-0 top-0 flex h-full w-full flex-col border-l border-border bg-card sm:w-[min(92vw,880px)]"
                   initial={{ x: "100%" }}
                   animate={{ x: 0 }}
                   exit={{ x: "100%" }}

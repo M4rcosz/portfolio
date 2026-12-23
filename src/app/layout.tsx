@@ -6,8 +6,9 @@ import { Analytics } from "@vercel/analytics/next";
 
 import "./globals.css";
 import { defaultLocale, htmlLang, isLocale } from "@/i18n/config";
-import { ParallaxBackground } from "@/components/parallax";
 
+// Geist para texto e títulos; Geist Mono para dados (versões, contagens,
+// datas, atalhos de teclado).
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -31,7 +32,6 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
-        <ParallaxBackground />
         {children}
         <Analytics />
       </body>

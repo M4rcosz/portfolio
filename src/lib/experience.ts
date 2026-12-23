@@ -9,11 +9,12 @@ export interface Experience {
   endDate?: string;
   /** emprego atual: período calculado até hoje ("Presente · X meses"). */
   current?: boolean;
+  /** contexto da empresa e do papel, em uma ou duas frases. */
   description: Record<Lang, string>;
-  /** bullets de responsabilidades / conquistas. */
+  /** o principal resultado, em destaque. */
+  result: Record<Lang, string>;
+  /** o que sustenta o resultado. */
   highlights: Record<Lang, string[]>;
-  /** tecnologias e competências usadas. */
-  tags: string[];
 }
 
 /** Edite com sua trajetória profissional. */
@@ -27,38 +28,25 @@ export const experiences: Experience[] = [
     startDate: "2026-02-10",
     current: true,
     description: {
-      pt: "Na cVortex, plataforma omnichannel SaaS com IA, atuo entre cliente, produto e engenharia: suporte técnico, integrações com LLMs nos agentes de IA da plataforma e desenvolvimento de automações internas que geram eficiência e ganho de tempo.",
-      en: "At cVortex, an AI-powered omnichannel SaaS platform, I work between customer, product and engineering: technical support, LLM integrations in the platform's AI agents and building internal automations that drive efficiency and save time.",
+      pt: "Plataforma SaaS omnichannel com IA. Atuo entre cliente, produto e engenharia.",
+      en: "An omnichannel SaaS platform with AI. I work between customers, product and engineering.",
+    },
+    result: {
+      pt: "Cerca de 20 horas por semana economizadas para a equipe com automações que criei.",
+      en: "About 20 hours a week saved for the team with automations I built.",
     },
     highlights: {
       pt: [
-        "Automações e aplicações internas em Python e Node.js/NestJS que integram sistemas e eliminam a configuração manual recorrente da plataforma, economizando cerca de 20 horas semanais da equipe",
-        "Consumo e configuração de integrações com APIs de LLMs nos agentes de IA da plataforma: tool calling com function declarations, RAG sobre bases de conhecimento e melhoria de prompts aplicada a casos reais de clientes",
-        "Integração de APIs REST e GraphQL e uso de SQL para investigar problemas do produto em produção",
-        "Diagnóstico e resolução de problemas em workflows complexos da plataforma, junto a produto e engenharia",
+        "Aplicações internas em Python e NestJS que substituíram configurações manuais recorrentes",
+        "Integrações com LLMs nos agentes de IA da plataforma: tool calling, RAG e prompts ajustados em casos reais de clientes",
+        "Investigação de problemas em produção com SQL e as APIs REST e GraphQL",
       ],
       en: [
-        "Internal automations and apps in Python and Node.js/NestJS that integrate systems and remove recurring manual platform setup, saving the team around 20 hours a week",
-        "Consume and configure LLM API integrations in the platform's AI agents: tool calling with function declarations, RAG over knowledge bases and prompt improvements applied to real customer cases",
-        "Integrate REST and GraphQL APIs and use SQL to investigate product issues in production",
-        "Diagnose and fix problems in complex platform workflows, together with product and engineering",
+        "Internal apps in Python and NestJS that replaced recurring manual setup",
+        "LLM integrations in the platform's AI agents: tool calling, RAG and prompts tuned on real customer cases",
+        "Production issues investigated with SQL and the REST and GraphQL APIs",
       ],
     },
-    tags: [
-      "Python",
-      "Node.js",
-      "NestJS",
-      "LLMs",
-      "Tool calling",
-      "RAG",
-      "SQL",
-      "REST",
-      "GraphQL",
-      "Troubleshooting",
-      "Workflows",
-      "Automation",
-      "Integrations",
-    ],
   },
 ];
 

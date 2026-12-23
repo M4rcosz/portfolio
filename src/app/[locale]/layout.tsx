@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 
+import { projects } from "@/lib/projects";
 import { site } from "@/lib/site";
 import { isLocale, localePath, type Lang } from "@/i18n/config";
 import { dictionaries } from "@/i18n/dictionaries";
@@ -68,7 +69,9 @@ export default async function LocaleLayout({
 
   return (
     <LanguageProvider lang={locale}>
-      <Navbar />
+      <Navbar
+        projects={projects.map(({ slug, name, status }) => ({ slug, name, status }))}
+      />
       <main className="flex-1">{children}</main>
       <Footer />
     </LanguageProvider>
