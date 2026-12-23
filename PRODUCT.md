@@ -39,7 +39,7 @@ Engineering depth (idempotency, concurrency, money as decimals, webhooks as sour
 
 ## Brand Commitments
 
-- **Colors are binding: rubro-negro** (black and red). Near-black ground `#0A0A0B`, red `#E11D2A`, hover red `#DC2626`, light text `#F5F5F5`. Dark ground is the identity, not a theme option.
+- **Colors are binding: black, white and red only** (rubro-negro, plus the neutral greys in the tokens). Near-black ground `#0A0A0B`, red `#E11D2A`, hover red `#DC2626`, light text `#F5F5F5`. Dark ground is the identity, not a theme option; the contact block is the single white section.
 - Name presented as "Marcos", role "Backend Developer" / "Desenvolvedor Backend".
 
 ## Evidence on Hand
