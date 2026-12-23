@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion, useScroll } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { Mail, Menu, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -10,11 +10,18 @@ import { useT } from "@/i18n/provider";
 import { Logo } from "@/components/logo";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import { LanguageToggle } from "@/components/language-toggle";
+import { Container } from "@/components/panel";
+import {
+  CommandPalette,
+  openPalette,
+  useModKey,
+  type ProjectLink,
+} from "@/components/command-palette";
 
 const SECTION_IDS = [
-  "about",
-  "experience",
   "projects",
+  "experience",
+  "about",
   "skills",
   "contact",
 ] as const;
@@ -48,12 +55,12 @@ function useActiveSection() {
   return active;
 }
 
-export function Navbar() {
+export function Navbar({ projects }: { projects: ProjectLink[] }) {
   const t = useT();
   const [scrolled, setScrolled] = React.useState(false);
   const [open, setOpen] = React.useState(false);
   const active = useActiveSection();
-  const { scrollYProgress } = useScroll();
+  const mod = useModKey();
 
   React.useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -63,9 +70,9 @@ export function Navbar() {
   }, []);
 
   const links = [
-    { href: "#about", id: "about", label: t.nav.about },
-    { href: "#experience", id: "experience", label: t.nav.experience },
     { href: "#projects", id: "projects", label: t.nav.projects },
+    { href: "#experience", id: "experience", label: t.nav.experience },
+    { href: "#about", id: "about", label: t.nav.about },
     { href: "#skills", id: "skills", label: t.nav.skills },
     { href: "#contact", id: "contact", label: t.nav.contact },
   ];
@@ -103,61 +110,50 @@ export function Navbar() {
   ];
 
   return (
-    <motion.header
-      initial={{ y: -80, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: [0.21, 0.47, 0.32, 0.98] }}
+    <header
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-colors duration-300",
         scrolled || open
-          ? "border-b border-border/70 bg-background/70 backdrop-blur-xl"
+          ? "border-b border-border bg-background"
           : "border-b border-transparent",
       )}
     >
-      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        {/* logo com glow no hover */}
+      <nav aria-label="Main">
+        <Container className="flex h-17 items-center justify-between gap-4">
+        {/* logo */}
         <a
           href="#top"
           aria-label={site.name}
-          className="group relative flex items-center"
+          className="group relative flex min-h-11 items-center"
           onClick={(e) => handleNavClick(e, "#top")}
         >
-          <span className="absolute -inset-2 -z-10 rounded-full bg-primary/25 opacity-0 blur-lg transition-opacity duration-300 group-hover:opacity-100" />
-          <Logo className="h-7 w-auto text-primary transition-transform duration-300 group-hover:scale-110" />
+          <Logo className="h-7 w-auto text-primary transition-colors duration-200 group-hover:text-foreground" />
         </a>
 
-        {/* links desktop: numerados (estética de código) + pílula deslizante */}
-        <div className="hidden items-center gap-1 md:flex">
-          {links.map((link, i) => {
+        {/* abas das seções: a ativa ganha um traço rubro que desliza */}
+        <div className="hidden items-center gap-1 md:flex lg:gap-2">
+          {links.map((link) => {
             const isActive = active === link.id;
             return (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={(e) => handleNavClick(e, link.href)}
+                aria-current={isActive ? "location" : undefined}
                 className={cn(
-                  "relative px-3.5 py-2 text-sm transition-colors duration-300",
+                  "relative flex min-h-11 items-center px-2.5 text-[0.9375rem] transition-colors duration-200",
                   isActive
-                    ? "text-primary"
-                    : "text-muted-foreground hover:text-foreground",
+                    ? "text-foreground"
+                    : "text-foreground/80 hover:text-foreground",
                 )}
               >
                 {isActive && (
                   <motion.span
-                    layoutId="nav-underline"
-                    className="absolute inset-x-3 bottom-1 h-0.5 rounded-full bg-primary shadow-[0_0_8px_var(--glow)]"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                    layoutId="nav-active"
+                    className="absolute inset-x-2.5 bottom-1.5 h-0.5 bg-primary"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
                   />
                 )}
-                <span
-                  aria-hidden
-                  className={cn(
-                    "mr-1.5 font-mono text-[11px] transition-colors duration-300",
-                    isActive ? "text-primary" : "text-primary/50",
-                  )}
-                >
-                  0{i + 1}
-                </span>
                 {link.label}
               </a>
             );
@@ -166,13 +162,23 @@ export function Navbar() {
 
         {/* lado direito */}
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={openPalette}
+            className="hidden h-11 cursor-pointer items-center gap-3 border border-border-strong px-3.5 text-[0.9375rem] text-foreground/85 transition-colors hover:border-foreground hover:text-foreground md:inline-flex"
+          >
+            {t.console.open}
+            <kbd className="hidden font-mono text-[0.8125rem] text-muted-foreground lg:inline">
+              {mod} K
+            </kbd>
+          </button>
           <LanguageToggle />
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-label="Menu"
             aria-expanded={open}
-            className="relative grid size-9 place-items-center rounded-md border border-border text-foreground transition-colors hover:border-primary hover:text-primary md:hidden"
+            className="relative grid size-11 place-items-center border border-border-strong text-foreground transition-colors hover:border-foreground/30 md:hidden"
           >
             <AnimatePresence mode="wait" initial={false}>
               {open ? (
@@ -199,14 +205,8 @@ export function Navbar() {
             </AnimatePresence>
           </button>
         </div>
+        </Container>
       </nav>
-
-      {/* barra de progresso de scroll */}
-      <motion.div
-        aria-hidden
-        className="absolute bottom-0 left-0 h-px w-full origin-left bg-gradient-to-r from-primary via-accent to-primary"
-        style={{ scaleX: scrollYProgress }}
-      />
 
       {/* menu mobile animado */}
       <AnimatePresence>
@@ -216,7 +216,7 @@ export function Navbar() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: MOBILE_MENU_EXIT_MS / 1000, ease: "easeInOut" }}
-            className="overflow-hidden border-b border-border bg-background/95 backdrop-blur-xl md:hidden"
+            className="overflow-hidden border-b border-border bg-background md:hidden"
           >
             <motion.div
               className="flex flex-col gap-1 px-4 py-4"
@@ -227,7 +227,7 @@ export function Navbar() {
                 show: { transition: { staggerChildren: 0.06, delayChildren: 0.05 } },
               }}
             >
-              {links.map((link, i) => (
+              {links.map((link) => (
                 <motion.a
                   key={link.href}
                   href={link.href}
@@ -236,22 +236,14 @@ export function Navbar() {
                     hidden: { opacity: 0, x: -16 },
                     show: { opacity: 1, x: 0 },
                   }}
+                  aria-current={active === link.id ? "location" : undefined}
                   className={cn(
-                    "flex items-baseline gap-3 rounded-lg border-l-2 px-4 py-3 text-base transition-colors",
+                    "px-4 py-3 text-base transition-colors",
                     active === link.id
-                      ? "border-primary bg-primary/10 text-primary"
-                      : "border-transparent text-muted-foreground hover:bg-secondary hover:text-foreground",
+                      ? "bg-secondary text-foreground"
+                      : "text-muted-foreground hover:bg-secondary hover:text-foreground",
                   )}
                 >
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "font-mono text-xs",
-                      active === link.id ? "text-primary" : "text-primary/50",
-                    )}
-                  >
-                    0{i + 1}
-                  </span>
                   {link.label}
                 </motion.a>
               ))}
@@ -275,7 +267,7 @@ export function Navbar() {
                         : undefined
                     }
                     aria-label={social.label}
-                    className="grid size-9 place-items-center rounded-md border border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                    className="grid size-11 place-items-center border border-border text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
                   >
                     <social.icon className="size-4" />
                   </a>
@@ -285,6 +277,7 @@ export function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.header>
+      <CommandPalette projects={projects} />
+    </header>
   );
 }

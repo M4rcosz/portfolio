@@ -42,3 +42,6 @@ next-env.d.ts
 
 # claude code (config local pessoal)
 .claude/settings.local.json
+
+# impeccable (consentimento/overrides locais por dev)
+.impeccable/config.local.json

@@ -1,21 +1,56 @@
 import type { Lang } from "@/i18n/provider";
 
 export interface ProjectRepo {
-  /** rótulo do link quando há mais de um repo (ex.: "API", "Web"). */
-  label?: string;
+  /** texto do link (ex.: "Código da API"). */
+  label: Record<Lang, string>;
   url: string;
   /** branch/ref para ler stats do GitHub (default: branch default do repo). */
   ref?: string;
 }
 
+/** estado do serviço: no ar ou em construção. */
+export type ProjectStatus = "live" | "building";
+
+/** Captura de tela do projeto. */
+export interface ProjectShot {
+  id: string;
+  label: Record<Lang, string>;
+  alt: Record<Lang, string>;
+  /** imagem 16:9 em /public, por idioma. */
+  src: Record<Lang, string>;
+}
+
+/** Uma camada do diagrama de arquitetura, de cima para baixo. */
+export interface ArchitectureLayer {
+  name: Record<Lang, string>;
+  nodes: { name: Record<Lang, string>; note: Record<Lang, string> }[];
+  /** o que liga esta camada à próxima. */
+  flow?: Record<Lang, string>;
+  /** camada em destaque (contorno rubro). */
+  highlight?: boolean;
+}
+
 export interface Project {
-  title: string;
-  /** Descrição por idioma. */
+  /** âncora do projeto (ex.: "nexio" → #nexio). */
+  slug: string;
+  name: string;
+  status: ProjectStatus;
+  /** o que é, em uma linha. */
+  tagline: Record<Lang, string>;
   description: Record<Lang, string>;
-  tags: string[];
-  /** destaques de arquitetura/implementação (bullets, por idioma). */
-  highlights?: Record<Lang, string[]>;
+  /** números fixos do painel do hero (versão e commits vêm do GitHub). */
+  facts?: { tests?: number; contexts?: number; services?: string };
+  /** as quatro decisões de engenharia que mais contam. */
+  decisions: Record<Lang, { title: string; text: string }[]>;
+  /** detalhes extras, dentro do bloco recolhido. */
+  details?: Record<Lang, string[]>;
+  /** só o essencial (até ~8 itens). */
+  stack: string[];
   demoUrl?: string;
+  /** aviso curto junto da demo. */
+  demoNote?: Record<Lang, string>;
+  /** link para documentação/Swagger da API. */
+  docsUrl?: string;
   /** repositórios do projeto; os stats do GitHub são combinados entre eles. */
   repos?: ProjectRepo[];
   /**
@@ -23,146 +58,291 @@ export interface Project {
    * acesso de leitura ao repo), mas os links de código nunca são exibidos.
    */
   private?: boolean;
-  /** link para documentação/Swagger da API. */
-  docsUrl?: string;
-  /** URL para preview em iframe ao vivo (clicável). */
-  previewUrl?: string;
-  /** rótulo de status por idioma (ex.: transição/WIP). */
-  statusBadge?: Record<Lang, string>;
-  /** destaque visual: exibe o badge "Destaque" e prioriza o projeto na lista. */
-  featured?: boolean;
+  /** visuais do projeto; com mais de um, cada um vira um botão. */
+  shots?: ProjectShot[];
+  architecture?: ArchitectureLayer[];
 }
 
-/**
- * Edite esta lista com seus projetos.
- * `description` e `highlights` aceitam os dois idiomas (pt / en).
- */
+/** Edite esta lista com seus projetos (textos sempre em pt e en). */
 export const projects: Project[] = [
   {
-    title: "Nexio · Restaurant platform (API + Web)",
-    description: {
-      pt: "Plataforma de gestão para uma rede de restaurantes multi-unidade (franquias): API com pedidos omnichannel (app, web, totem, balcão, retirada), pagamentos e programa de fidelidade, construída com Clean Architecture e DDD por bounded context, e um web app com área do cliente, PDV, totem e admin.",
-      en: "Management platform for a multi-unit restaurant chain (franchises): an API with omnichannel orders (app, web, kiosk, counter, pickup), payments and a loyalty program, built with Clean Architecture and DDD per bounded context, plus a web app with customer area, POS, kiosk and admin.",
+    slug: "nexio",
+    name: "Nexio",
+    status: "live",
+    tagline: {
+      pt: "Plataforma para restaurantes, API e web",
+      en: "Restaurant platform, API and web",
     },
-    highlights: {
+    description: {
+      pt: "Feita para redes de restaurantes com várias unidades: pedidos por app, web, totem, balcão e retirada, além de pagamentos e fidelidade. Projetei e coloquei no ar sozinho, do banco de dados ao deploy.",
+      en: "Built for restaurant chains with many units: orders from app, web, kiosk, counter and pickup, plus payments and loyalty. I designed and shipped it alone, from the database to the deploy.",
+    },
+    facts: { tests: 1943, contexts: 9 },
+    decisions: {
       pt: [
-        "Clean Architecture + DDD com 9 bounded contexts (identidade, catálogo, pedidos, pagamentos, estoque, promoções, fidelidade, IA e auditoria), domínio puro e comunicação entre contextos só por portas",
-        "Pedidos omnichannel em 5 canais (app, web, totem, balcão e retirada) com preço calculado no servidor (anti-tampering), máquina de estados e optimistic locking nas transições",
-        "Pagamentos com webhook assinado (HMAC) como source of truth: fluxo idempotente e transacional, com pipeline monetário decimal-safe via Value Object sobre big.js (float não aparece em nenhuma camada)",
-        "Estoque como ledger append-only: saldo derivado das transações e dedução atômica dentro da criação do pedido, sem update destrutivo de quantidade",
-        "Assistente de IA com Google Gemini medido por token: débito de saldo e registro de consumo gravados na mesma transação, com teto de contexto para limitar o custo por chamada",
-        "Autenticação JWT com refresh token rotativo e detecção de reúso, hash argon2, RBAC e escopo por unidade, paginação keyset e upload direto ao storage por URL assinada",
-        "Web app em Next.js com área do cliente, PDV, totem e admin, JWT em cookie httpOnly, i18n PT/EN e deploy contínuo na Vercel",
-        "1.846 testes unitários e 97 e2e, CI no GitHub Actions a cada push (type-check, lint, testes, build) e imagem Docker no Render com PostgreSQL gerenciado no Supabase",
+        {
+          title: "9 bounded contexts",
+          text: "Clean Architecture e DDD com domínio puro. Os contextos só conversam entre si por portas.",
+        },
+        {
+          title: "Pagamentos idempotentes",
+          text: "O webhook assinado é a fonte da verdade. Uma chamada repetida nunca cobra duas vezes, e dinheiro nunca é float.",
+        },
+        {
+          title: "Estoque como ledger",
+          text: "O saldo é a soma das transações, com dedução atômica na criação do pedido.",
+        },
+        {
+          title: "1.943 testes automatizados",
+          text: "1.846 unitários e 97 de ponta a ponta, com CI a cada push, junto de lint e type-check.",
+        },
       ],
       en: [
-        "Clean Architecture + DDD across 9 bounded contexts (identity, catalog, orders, payments, inventory, promotions, loyalty, AI and audit), with a pure domain and cross-context communication only through ports",
-        "Omnichannel orders across 5 channels (app, web, kiosk, counter and pickup) with server-side pricing (anti-tampering), a state machine and optimistic locking on transitions",
-        "Payments with a signed webhook (HMAC) as source of truth: idempotent and transactional, with a decimal-safe money pipeline via a Value Object over big.js (float never appears in any layer)",
-        "Inventory as an append-only ledger: balance derived from transactions and atomic deduction inside order creation, with no destructive quantity update",
-        "Token-metered AI assistant with Google Gemini: balance debit and usage record written in the same transaction, with a context cap to bound the cost per call",
-        "JWT auth with rotating refresh tokens and reuse detection, argon2 hashing, RBAC scoped per unit, keyset pagination and direct-to-storage upload via signed URL",
-        "Next.js web app with customer area, POS, kiosk and admin, JWT in an httpOnly cookie, PT/EN i18n and continuous deployment on Vercel",
-        "1,846 unit tests and 97 e2e, CI on GitHub Actions on every push (type-check, lint, tests, build) and a Docker image on Render with managed PostgreSQL on Supabase",
+        {
+          title: "9 bounded contexts",
+          text: "Clean Architecture and DDD with a pure domain. Contexts only talk to each other through ports.",
+        },
+        {
+          title: "Idempotent payments",
+          text: "A signed webhook is the source of truth. A repeated call never charges twice, and money is never a float.",
+        },
+        {
+          title: "Inventory as a ledger",
+          text: "Stock is the sum of its transactions, deducted atomically when the order is created.",
+        },
+        {
+          title: "1,943 automated tests",
+          text: "1,846 unit and 97 end-to-end, run by CI on every push along with lint and type-check.",
+        },
       ],
     },
-    tags: [
+    details: {
+      pt: [
+        "Preço do pedido calculado no servidor, com máquina de estados e optimistic locking em cada transição",
+        "JWT com refresh token rotativo e detecção de reúso, argon2 e RBAC com escopo por unidade",
+        "Assistente de IA medido por token: débito de saldo e registro de consumo na mesma transação",
+        "Paginação keyset e upload direto ao storage por URL assinada",
+        "Web app em Next.js com área do cliente, PDV, totem e admin, em português e inglês",
+      ],
+      en: [
+        "Orders priced on the server, with a state machine and optimistic locking on every transition",
+        "JWT with rotating refresh tokens and reuse detection, argon2, and RBAC scoped per unit",
+        "AI assistant metered by token: balance debit and usage record in the same transaction",
+        "Keyset pagination and direct-to-storage upload via signed URL",
+        "Next.js web app with customer area, POS, kiosk and admin, in Portuguese and English",
+      ],
+    },
+    stack: [
       "NestJS",
-      "Node.js",
       "TypeScript",
       "PostgreSQL",
       "Prisma",
-      "DDD",
-      "Clean Architecture",
       "Next.js",
-      "React",
-      "Tailwind CSS",
-      "Zustand",
-      "Jest",
       "Docker",
       "GitHub Actions",
-      "Render",
-      "Vercel",
-      "Supabase",
     ],
-    repos: [
-      { label: "API", url: "https://github.com/M4rcosz/nexio-core", ref: "main" },
-      { label: "Web", url: "https://github.com/M4rcosz/nexio-frontend" },
-    ],
-    docsUrl: "https://nexios-core.onrender.com/api/docs",
     demoUrl: "https://nexio-frontend-wheat.vercel.app/",
-    previewUrl: "https://nexio-frontend-wheat.vercel.app/",
-    featured: true,
+    demoNote: {
+      pt: "O servidor da demo dorme quando está ocioso, então o primeiro acesso pode levar até um minuto.",
+      en: "The demo server sleeps when idle, so the first load can take up to a minute.",
+    },
+    docsUrl: "https://nexios-core.onrender.com/api/docs",
+    repos: [
+      {
+        label: { pt: "Código da API", en: "API code" },
+        url: "https://github.com/M4rcosz/nexio-core",
+        ref: "main",
+      },
+      {
+        label: { pt: "Código da web", en: "Web code" },
+        url: "https://github.com/M4rcosz/nexio-frontend",
+      },
+    ],
+    shots: [
+      {
+        id: "web",
+        label: { pt: "Web app", en: "Web app" },
+        alt: {
+          pt: "Página inicial do Nexio, com busca no catálogo e escolha da unidade",
+          en: "Nexio home page, with catalog search and the unit picker",
+        },
+        src: {
+          pt: "/projects/nexio-web-pt.webp",
+          en: "/projects/nexio-web-en.webp",
+        },
+      },
+      {
+        id: "api",
+        label: { pt: "Docs da API", en: "API docs" },
+        alt: {
+          pt: "Documentação da API do Nexio no Swagger",
+          en: "Nexio API documentation in Swagger",
+        },
+        src: {
+          pt: "/projects/nexio-api.webp",
+          en: "/projects/nexio-api.webp",
+        },
+      },
+    ],
   },
   {
-    title: "zNuvo · Omnichannel support SaaS",
-    description: {
-      pt: "SaaS multi-tenant de atendimento ao cliente: cada empresa conecta seus canais (widget de chat no site hoje; WhatsApp e Instagram no roadmap) e os agentes respondem todas as conversas em tempo real a partir de um único painel. Monorepo poliglota com serviços em NestJS e Go.",
-      en: "Multi-tenant customer support SaaS: each company connects its channels (a chat widget on its website today; WhatsApp and Instagram on the roadmap) and agents answer every conversation in real time from a single dashboard. Polyglot monorepo with NestJS and Go services.",
+    slug: "znuvo",
+    name: "zNuvo",
+    status: "building",
+    tagline: {
+      pt: "SaaS de atendimento omnichannel, em desenvolvimento",
+      en: "Omnichannel support SaaS, in development",
     },
-    highlights: {
+    description: {
+      pt: "Cada empresa conecta seus canais e os agentes respondem todas as conversas em tempo real a partir de um único painel. O chat no site já funciona; WhatsApp e Instagram estão no roadmap.",
+      en: "Each company connects its channels and its agents answer every conversation in real time from one dashboard. The website chat works today; WhatsApp and Instagram are on the roadmap.",
+    },
+    facts: { services: "NestJS, Go" },
+    decisions: {
       pt: [
-        "Arquitetura hexagonal + DDD com outbox transacional publicando eventos no NATS JetStream; contratos em Protobuf e gRPC interno entre os serviços",
-        "Serviço de realtime em Go com WebSocket (protocolo versionado), autenticação por ticket assinado de uso único e encerramento dos sockets de membros desativados",
-        "Multi-tenancy com Row-Level Security no PostgreSQL e usuários de banco, Redis e NATS com privilégio mínimo por serviço",
-        "Autenticação via Zitadel (OIDC + PKCE, tokens só em memória), convites por e-mail e signup self-service provisionado por um worker em Go com retry e dead letter",
-        "Painel em React com CSP estrita e widget em Preact isolado (launcher em Shadow DOM + painel em iframe, com frame-ancestors por chave)",
-        "Observabilidade com OpenTelemetry e Grafana, testes e2e com Playwright, testes de carga com k6 e CI no GitHub Actions",
+        {
+          title: "Clientes isolados",
+          text: "Row-Level Security no PostgreSQL e um usuário de privilégio mínimo por serviço.",
+        },
+        {
+          title: "Tempo real em Go",
+          text: "Protocolo WebSocket versionado, aberto com um ticket assinado que só funciona uma vez.",
+        },
+        {
+          title: "Nenhum evento perdido",
+          text: "A mudança e o evento são gravados na mesma transação e depois publicados no NATS.",
+        },
+        {
+          title: "Login padronizado",
+          text: "OIDC com PKCE via Zitadel e permissões por unidade organizacional.",
+        },
       ],
       en: [
-        "Hexagonal architecture + DDD with a transactional outbox publishing events to NATS JetStream; Protobuf contracts and internal gRPC between services",
-        "Realtime service in Go over WebSocket (versioned protocol), with single-use signed tickets and closing the sockets of deactivated members",
-        "Multi-tenancy with PostgreSQL Row-Level Security and least-privilege database, Redis and NATS users per service",
-        "Auth via Zitadel (OIDC + PKCE, tokens in memory only), email invitations and self-service signup provisioned by a Go worker with retries and dead letters",
-        "React dashboard with a strict CSP and an isolated Preact widget (Shadow DOM launcher + iframe panel, with per-key frame-ancestors)",
-        "Observability with OpenTelemetry and Grafana, Playwright e2e tests, k6 load tests and CI on GitHub Actions",
+        {
+          title: "Isolated tenants",
+          text: "Row-Level Security in PostgreSQL, and one least-privilege user per service.",
+        },
+        {
+          title: "Realtime in Go",
+          text: "A versioned WebSocket protocol, opened with a signed ticket that works only once.",
+        },
+        {
+          title: "No lost events",
+          text: "The change and its event are saved in one transaction, then published to NATS.",
+        },
+        {
+          title: "Standard login",
+          text: "OIDC with PKCE through Zitadel, and permissions per organizational unit.",
+        },
       ],
     },
-    tags: [
+    details: {
+      pt: [
+        "gRPC entre serviços, com contratos Protobuf versionados",
+        "Widget em Preact isolado: launcher em Shadow DOM e painel em iframe",
+        "Testes com Vitest, Testcontainers, Playwright e k6, com CI no GitHub Actions",
+        "Observabilidade com OpenTelemetry e Grafana",
+      ],
+      en: [
+        "gRPC between services, with versioned Protobuf contracts",
+        "Isolated Preact widget: a Shadow DOM launcher and an iframe panel",
+        "Tests with Vitest, Testcontainers, Playwright and k6, with CI on GitHub Actions",
+        "Observability with OpenTelemetry and Grafana",
+      ],
+    },
+    stack: [
       "NestJS",
       "Go",
       "TypeScript",
       "PostgreSQL",
       "NATS JetStream",
       "gRPC",
-      "Protobuf",
       "Redis",
-      "React",
-      "Preact",
-      "Zitadel",
       "OpenTelemetry",
-      "Docker",
-      "Playwright",
-      "k6",
     ],
-    repos: [{ url: "https://github.com/M4rcosz/znuvo" }],
+    repos: [
+      {
+        label: { pt: "Código", en: "Code" },
+        url: "https://github.com/M4rcosz/znuvo",
+      },
+    ],
     private: true,
-    statusBadge: {
-      pt: "Em desenvolvimento · repositório privado",
-      en: "In development · private repo",
-    },
-    featured: false,
-  },
-  // Projeto de estudo, sem repositório público: o card fica sem links.
-  {
-    title: "To-Do App · Full Stack",
-    description: {
-      pt: "Aplicação full stack de tarefas: API REST em FastAPI com PostgreSQL e SQLAlchemy, frontend em React com TypeScript, tudo containerizado com Docker Compose em ambiente WSL2.",
-      en: "Full stack task app: a FastAPI REST API with PostgreSQL and SQLAlchemy, a React frontend in TypeScript, all containerized with Docker Compose on WSL2.",
-    },
-    tags: [
-      "FastAPI",
-      "Python",
-      "PostgreSQL",
-      "SQLAlchemy",
-      "React",
-      "TypeScript",
-      "Docker Compose",
+    shots: [
+      {
+        id: "inbox",
+        label: { pt: "Painel do agente", en: "Agent dashboard" },
+        alt: {
+          pt: "Caixa de entrada do zNuvo com uma conversa aberta (dados de exemplo)",
+          en: "zNuvo inbox with an open conversation (sample data)",
+        },
+        src: {
+          pt: "/projects/znuvo-inbox-pt.webp",
+          en: "/projects/znuvo-inbox-en.webp",
+        },
+      },
     ],
-    statusBadge: {
-      pt: "Projeto de estudo · sem repositório público",
-      en: "Study project · no public repo",
-    },
-    featured: false,
+    architecture: [
+      {
+        name: { pt: "Clientes", en: "Clients" },
+        nodes: [
+          {
+            name: { pt: "Widget de chat", en: "Chat widget" },
+            note: { pt: "Preact, iframe isolado", en: "Preact, isolated iframe" },
+          },
+          {
+            name: { pt: "Painel do agente", en: "Agent dashboard" },
+            note: { pt: "React, CSP estrita", en: "React, strict CSP" },
+          },
+        ],
+        flow: { pt: "REST + WebSocket", en: "REST + WebSocket" },
+      },
+      {
+        name: { pt: "Serviços", en: "Services" },
+        nodes: [
+          {
+            name: { pt: "API", en: "API" },
+            note: { pt: "NestJS, regras de negócio", en: "NestJS, business rules" },
+          },
+          {
+            name: { pt: "Realtime", en: "Realtime" },
+            note: { pt: "Go, fan-out por WebSocket", en: "Go, WebSocket fan-out" },
+          },
+        ],
+        flow: {
+          pt: "mudança + evento, uma transação",
+          en: "change + event, one transaction",
+        },
+      },
+      {
+        name: { pt: "Dados", en: "Data" },
+        nodes: [
+          {
+            name: { pt: "PostgreSQL", en: "PostgreSQL" },
+            note: { pt: "Row-Level Security, outbox", en: "Row-Level Security, outbox" },
+          },
+          {
+            name: { pt: "Redis", en: "Redis" },
+            note: {
+              pt: "Limites e tickets de uso único",
+              en: "Limits and one-use tickets",
+            },
+          },
+        ],
+        flow: { pt: "relay do outbox", en: "outbox relay" },
+      },
+      {
+        name: { pt: "Eventos", en: "Events" },
+        nodes: [
+          {
+            name: { pt: "NATS JetStream", en: "NATS JetStream" },
+            note: {
+              pt: "Eventos duráveis que o Realtime envia a cada tela aberta",
+              en: "Durable events that Realtime pushes to every open screen",
+            },
+          },
+        ],
+        highlight: true,
+      },
+    ],
   },
 ];

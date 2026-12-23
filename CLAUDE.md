@@ -26,7 +26,7 @@ pnpm lint     # eslint
 src/
   proxy.ts            # detecção de idioma + redirect/rewrite (ex-middleware)
   app/
-    layout.tsx        # raiz: <html lang> (do header x-locale), fontes, ParallaxBackground
+    layout.tsx        # raiz: <html lang> (do header x-locale), fontes Geist / Geist Mono
     [locale]/
       layout.tsx      # metadata localizada + <LanguageProvider> + Navbar/Footer
       page.tsx        # monta as seções na ordem (busca stats do GitHub)
@@ -34,15 +34,17 @@ src/
     globals.css       # tokens do tema rubro-negro + Tailwind
   components/
     logo.tsx          # monograma "Mz" (currentColor)
-    parallax.tsx      # Parallax / ParallaxBackground / ScrollReveal3D (scroll-linked)
-    site-preview.tsx  # preview ao vivo de projeto em iframe (lazy-load + fallback)
+    command-palette.tsx # paleta ⌘K / Ctrl+K (seções, CV, copiar e-mail, redes, idioma) + eventos globais
+    panel.tsx         # primitivas: Container, Section (título com "/"), StatusMark, Kbd, textLink
+    project-visual.tsx # capturas de tela e diagrama do projeto, trocados por botões
+    architecture-map.tsx # diagrama em camadas (dados em projects.ts)
+    scramble-text.tsx # texto que "decifra" na entrada (nome do hero)
+    resume-preview.tsx # botão "Ver CV" + painel lateral com o PDF (abre também pela paleta)
     ui/               # button, card, badge, separator (estilo shadcn)
-    navbar.tsx        # nav fixa + LanguageToggle
+    navbar.tsx        # nav fixa: abas das seções, botão de busca (⌘K), LanguageToggle; monta a CommandPalette
     footer.tsx
-    language-toggle.tsx
-    reveal.tsx        # wrapper de animação (fade/subida + tilt 3D ao entrar na viewport)
-    section-heading.tsx
-    sections/         # hero, about, experience, projects, skills, contact
+    language-toggle.tsx # mostra o outro idioma e troca para ele
+    sections/         # na ordem: hero, projects, experience, about, skills, contact
   i18n/
     config.ts         # locales, defaultLocale (pt), helpers localePath/htmlLang/isLocale
     provider.tsx      # LanguageProvider (Context, recebe lang da rota) + useLanguage()/useT()
@@ -52,17 +54,18 @@ src/
       en.ts           # textos EN (tipado como Dictionary)
   lib/
     site.ts           # nome, handle, url + links de contato (email, GitHub, LinkedIn)
-    projects.ts       # dados dos projetos (descrição/highlights bilíngues)
+    projects.ts       # dados dos projetos (bilíngues): decisões, detalhes, stack, capturas e diagrama
     experience.ts     # experiência profissional (período dinâmico)
-    skills.ts         # grupos de skills (frontend/backend/devops)
+    skills.ts         # grupos de skills (só o essencial)
     github.ts         # stats do GitHub (commits, início, versão) via API, com cache; getRepoStats aceita `ref` opcional p/ ler de uma branch específica; repos privados exigem `GITHUB_TOKEN` (PAT fine-grained, só leitura)
+    use-mounted.ts    # useMounted(): portais só depois da hidratação
     utils.ts          # cn()
 ```
 
 ## Onde editar conteúdo
 
 - **Textos das seções (PT/EN):** `src/i18n/dictionaries/{pt,en}.ts` — manter as duas chaves em sincronia (o tipo `Dictionary` vem de `pt.ts`).
-- **Projetos:** `src/lib/projects.ts` (cada projeto tem `description: { pt, en }`, `tags`; opcionais: `demoUrl`, `repos: [{ label?, url, ref? }]` — um ou mais repos; os stats do GitHub são somados e `ref` escolhe a branch —, `private` — repo privado: stats lidos com `GITHUB_TOKEN`, links de código ocultos —, `docsUrl`, `previewUrl` — preview ao vivo em iframe —, `statusBadge: { pt, en }`).
+- **Projetos:** `src/lib/projects.ts`. Cada projeto tem `tagline`, `description`, `decisions` (quatro, título + texto), `stack`; opcionais: `facts` (números do painel do hero), `details` (bloco recolhido), `demoUrl`, `demoNote`, `docsUrl`, `repos: [{ label, url, ref? }]` (os stats do GitHub são somados e `ref` escolhe a branch), `private` (stats lidos com `GITHUB_TOKEN`, links de código ocultos), `shots` (capturas 16:9 em `public/projects/`, por idioma; use dados de exemplo) e `architecture` (diagrama em camadas). Não importe `projects` como valor em componentes client: as URLs de repos privados iriam para o bundle (passe por prop, a partir do servidor).
 - **Skills:** `src/lib/skills.ts` (rótulos dos grupos ficam no dicionário em `skills.groups`).
 - **Contato/identidade:** `src/lib/site.ts`.
 
@@ -76,10 +79,13 @@ Modo escuro por padrão. Variáveis CSS no estilo shadcn, expostas como utilitá
 | `--foreground`   | `#F5F5F5`   | texto                       |
 | `--primary`      | `#E11D2A`   | vermelho rubro (destaques)  |
 | `--accent`       | `#DC2626`   | vermelho hover              |
-| `--card`/`--muted` | `#121214`/`#1A1A1C` | superfícies      |
-| `--border`       | `#262626`   | bordas                      |
+| `--card`/`--muted` | `#101012`/`#1A1A1C` | superfícies      |
+| `--border`       | `#2A2A2D`   | divisórias                  |
+| `--border-strong` | `#4A4A52`  | contornos (painéis, botões) |
 
-Utilitários extras: `.text-gradient-red` (título), `.glow-ring` (cards/botões com brilho vermelho).
+Direção visual **console de desenvolvedor**: cantos retos em tudo e uma única forma especial, o chanfro (canto superior direito + inferior esquerdo) em botões e no painel do hero. Geist para texto e Geist Mono para dados. Rubro como cor de sinal (status, ativo, ação principal) e no bloco de contato, que é todo rubro; em texto pequeno o rubro não tem contraste, use só em marcas e textos grandes. O nome do hero tem o único efeito animado (decifra + glitch). Sem glow, texto em gradiente, blur decorativo ou animação de entrada.
+Utilitários extras: `.tabular`, `.palette-input`, `.glitch`, `.caret-blink`, `.chamfer` (superfície) / `.chamfer-line` (contorno; cores via `--line` e `--fill`).
+Atenção: regras globais sem `@layer` (ex.: `:focus-visible`) vencem os utilitários do Tailwind; não declare `border-color` global.
 Use as classes Tailwind `bg-primary`, `text-foreground`, `border-border`, etc. — já mapeadas para os tokens.
 
 ## i18n

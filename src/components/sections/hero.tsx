@@ -1,163 +1,115 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ArrowRight, Mail } from "lucide-react";
-
 import { cn } from "@/lib/utils";
-import { site } from "@/lib/site";
+import type { Project } from "@/lib/projects";
+import type { RepoStats } from "@/lib/github";
 import { buttonVariants } from "@/components/ui/button";
-import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import { ResumePreview } from "@/components/resume-preview";
-import { TerminalCard } from "@/components/terminal-card";
-import { useT } from "@/i18n/provider";
+import { Container, StatusMark, textLink } from "@/components/panel";
+import { ScrambleText } from "@/components/scramble-text";
+import { useLanguage } from "@/i18n/provider";
 
-const container = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.12, delayChildren: 0.1 } },
-};
+/** Bloco de um projeto no painel: estado e números verificáveis. */
+function ProjectStatusRow({
+  project,
+  stats,
+}: {
+  project: Project;
+  stats?: RepoStats;
+}) {
+  const { lang, t } = useLanguage();
+  const live = project.status === "live";
+  const number = new Intl.NumberFormat(lang === "pt" ? "pt-BR" : "en-US");
+  const { tests, contexts, services } = project.facts ?? {};
 
-const item = {
-  hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5 } },
-};
-
-export function Hero() {
-  const t = useT();
+  // só entra o que existe: sem resposta do GitHub, versão e commits somem
+  const rows = [
+    [t.projects.version, stats?.version],
+    [t.projects.tests, tests && number.format(tests)],
+    [t.projects.contexts, contexts],
+    [t.projects.services, services],
+    [t.projects.commits, stats?.commits && number.format(stats.commits)],
+  ].filter(([, value]) => value);
 
   return (
-    <section
-      id="top"
-      className="relative flex min-h-[100svh] items-center overflow-hidden px-4 pb-16 pt-24 sm:px-6 lg:pb-0 lg:pt-16"
-    >
-      {/* grade sutil de fundo, estética de engenharia */}
-      <div aria-hidden className="bg-grid pointer-events-none absolute inset-0 -z-10" />
-
-      {/* glow rubro animado */}
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/3 -z-10 h-[42rem] w-[42rem] -translate-x-1/2 rounded-full"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(225,29,42,0.20) 0%, rgba(225,29,42,0.06) 35%, transparent 70%)",
-        }}
-        animate={{ scale: [1, 1.08, 1], opacity: [0.8, 1, 0.8] }}
-        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-      />
-
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
-        <motion.div
-          variants={container}
-          initial="hidden"
-          animate="show"
-          className="text-center lg:text-left"
+    <div className="border-border-strong px-6 py-6 not-first:border-t">
+      <div className="flex items-baseline justify-between gap-3">
+        <a
+          href={`#${project.slug}`}
+          className="text-[1.375rem] font-medium lowercase hover:underline hover:decoration-primary"
         >
-          <motion.span
-            variants={item}
-            className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary/40 px-4 py-1.5 text-xs font-medium text-muted-foreground"
-          >
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-              <span className="relative inline-flex size-2 rounded-full bg-primary" />
+          {project.name}
+        </a>
+        <StatusMark live={live} label={live ? t.console.live : t.console.building} />
+      </div>
+      <dl className="tabular mt-4 grid gap-2">
+        {rows.map(([label, value]) => (
+          <div key={label} className="flex justify-between gap-4">
+            <dt className="text-muted-foreground">{label}</dt>
+            <dd className="text-right">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+export function Hero({
+  projects,
+  repoStats,
+}: {
+  projects: Project[];
+  repoStats: Record<string, RepoStats>;
+}) {
+  const { t } = useLanguage();
+
+  return (
+    <section id="top" className="pb-16 pt-32 sm:pb-28 sm:pt-44">
+      <Container className="grid items-center gap-14 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-18">
+        <div>
+          <h1 className="-ml-[0.06em] whitespace-nowrap text-[clamp(4.5rem,11vw,9.5rem)] font-semibold leading-[0.9] tracking-[-0.065em]">
+            {/* efeito hacker: decifra na entrada + rajadas de glitch rubro */}
+            <span className="glitch" data-text={t.hero.name}>
+              <ScrambleText text={t.hero.name} />
             </span>
-            {t.hero.badge}
-          </motion.span>
-
-          <motion.p
-            variants={item}
-            className="mt-8 text-base text-muted-foreground sm:text-lg"
-          >
-            {t.hero.greeting}
-          </motion.p>
-
-          <motion.h1
-            variants={item}
-            className="mt-2 text-5xl font-bold tracking-tight sm:text-7xl"
-          >
-            {/* nome em gradiente animado com glitch rubro em rajadas */}
-            <span
-              className="glitch text-gradient-red text-gradient-animated"
-              data-text={t.hero.name}
-            >
-              {t.hero.name}
+            <span aria-hidden className="caret-blink text-primary">
+              _
             </span>
-            <span className="text-primary">.</span>
-          </motion.h1>
-
-          <motion.p
-            variants={item}
-            className="mt-4 font-mono text-lg font-semibold text-foreground sm:text-xl"
-          >
-            <span className="select-none text-primary">&gt; </span>
-            {t.hero.role}
-            <span aria-hidden className="cursor-blink ml-1 text-primary">
-              ▍
+          </h1>
+          <p className="mt-7 font-mono text-[clamp(1.0625rem,1.6vw,1.3125rem)] font-medium leading-normal">
+            <span aria-hidden className="select-none text-primary">
+              {"> "}
             </span>
-          </motion.p>
-
-          <motion.p
-            variants={item}
-            className="mx-auto mt-6 max-w-2xl text-balance text-base leading-relaxed text-muted-foreground sm:text-lg lg:mx-0"
-          >
+            {t.hero.headline}
+          </p>
+          <p className="mt-5 max-w-[34em] text-[1.1875rem] leading-relaxed text-foreground/80">
             {t.hero.description}
-          </motion.p>
+          </p>
 
-          <motion.div
-            variants={item}
-            className="mt-10 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center lg:justify-start [&>*]:w-full sm:[&>*]:w-auto"
-          >
+          <div className="mt-9 flex flex-wrap items-center gap-x-4 gap-y-3.5">
             <a href="#projects" className={cn(buttonVariants({ size: "lg" }))}>
               {t.hero.ctaProjects}
-              <ArrowRight />
             </a>
-            <ResumePreview />
-            <a
-              href="#contact"
-              className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
-            >
+            <ResumePreview listen variant="outline" />
+            <a href="#contact" className={textLink}>
               {t.hero.ctaContact}
             </a>
-          </motion.div>
+          </div>
+        </div>
 
-          <motion.div
-            variants={item}
-            className="mt-10 flex items-center justify-center gap-4 text-muted-foreground lg:justify-start"
-          >
-            <a
-              href={site.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub"
-              className="transition-colors hover:text-primary"
-            >
-              <GithubIcon className="size-5" />
-            </a>
-            <a
-              href={site.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn"
-              className="transition-colors hover:text-primary"
-            >
-              <LinkedinIcon className="size-5" />
-            </a>
-            <a
-              href={`mailto:${site.email}`}
-              aria-label="Email"
-              className="transition-colors hover:text-primary"
-            >
-              <Mail className="size-5" />
-            </a>
-          </motion.div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
+        <aside
+          aria-label={t.projects.panel}
+          className="chamfer-line font-mono text-[0.9375rem] [--fill:var(--card)]"
         >
-          <TerminalCard />
-        </motion.div>
-      </div>
+          {projects.map((project) => (
+            <ProjectStatusRow
+              key={project.slug}
+              project={project}
+              stats={repoStats[project.slug]}
+            />
+          ))}
+        </aside>
+      </Container>
     </section>
   );
 }

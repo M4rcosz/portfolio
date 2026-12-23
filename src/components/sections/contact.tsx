@@ -1,69 +1,92 @@
 "use client";
 
-import { Mail } from "lucide-react";
+import * as React from "react";
+import { Check, Copy } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { site } from "@/lib/site";
 import { useT } from "@/i18n/provider";
-import { GithubIcon, LinkedinIcon } from "@/components/icons";
 import { buttonVariants } from "@/components/ui/button";
-import { Reveal } from "@/components/reveal";
-import { SectionHeading } from "@/components/section-heading";
+import { ResumePreview } from "@/components/resume-preview";
+import { Container } from "@/components/panel";
+
+/** contorno branco sobre o bloco rubro. */
+const onRed =
+  "text-primary-foreground [--fill:var(--primary)] [--line:var(--primary-foreground)] hover:[--fill:var(--background)]";
 
 export function Contact() {
   const t = useT();
+  const [copied, setCopied] = React.useState(false);
 
-  const channels = [
-    { href: `mailto:${site.email}`, label: site.email, icon: Mail },
-    { href: site.github, label: "GitHub", icon: GithubIcon },
-    { href: site.linkedin, label: "LinkedIn", icon: LinkedinIcon },
-  ];
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(site.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${site.email}`;
+    }
+  };
 
   return (
     <section
       id="contact"
-      className="scroll-mt-20 border-t border-border px-4 py-20 sm:px-6 sm:py-24"
+      aria-labelledby="contact-title"
+      className="scroll-mt-16 bg-primary py-18 text-primary-foreground selection:bg-background sm:py-32"
     >
-      <div className="mx-auto max-w-3xl">
-        <SectionHeading
-          kicker={t.contact.kicker}
-          title={t.contact.title}
-          description={t.contact.description}
-        />
+      <Container>
+        <h2
+          id="contact-title"
+          className="-ml-[0.02em] text-[clamp(3.25rem,10vw,8.75rem)] font-semibold leading-[0.92] tracking-[-0.06em]"
+        >
+          {t.contact.title}
+        </h2>
+        <p className="mt-7 max-w-[32em] text-xl font-medium leading-relaxed">
+          {t.contact.description}
+        </p>
 
-        <Reveal direction="up" tilt delay={0.1} className="mt-12">
-          <div className="glow-ring rounded-2xl border border-border bg-card p-6 text-center sm:p-8">
-            <div className="flex flex-col items-center gap-4">
-              <a
-                href={`mailto:${site.email}`}
-                className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto")}
-              >
-                <Mail />
-                {t.contact.emailCta}
-              </a>
-
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-                {channels.map((channel) => (
-                  <a
-                    key={channel.label}
-                    href={channel.href}
-                    target={channel.href.startsWith("http") ? "_blank" : undefined}
-                    rel={
-                      channel.href.startsWith("http")
-                        ? "noopener noreferrer"
-                        : undefined
-                    }
-                    className="inline-flex items-center gap-2 rounded-md border border-border px-4 py-2 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary"
-                  >
-                    <channel.icon className="size-4" />
-                    {channel.label}
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
-        </Reveal>
-      </div>
+        <div className="mt-9 flex flex-wrap gap-x-4 gap-y-3.5">
+          <a
+            href={`mailto:${site.email}`}
+            className={cn(
+              buttonVariants({ size: "lg" }),
+              "bg-background text-foreground hover:bg-secondary",
+            )}
+          >
+            {site.email}
+          </a>
+          <button
+            type="button"
+            onClick={copy}
+            aria-label={t.console.copyEmail}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "icon" }),
+              "size-[50px]",
+              onRed,
+            )}
+          >
+            {copied ? <Check /> : <Copy />}
+          </button>
+          <span aria-live="polite" className="sr-only">
+            {copied ? t.console.copied : ""}
+          </span>
+          <ResumePreview variant="outline" className={onRed} />
+          {[
+            { href: site.linkedin, label: "LinkedIn" },
+            { href: site.github, label: "GitHub" },
+          ].map((channel) => (
+            <a
+              key={channel.label}
+              href={channel.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(buttonVariants({ variant: "outline", size: "lg" }), onRed)}
+            >
+              {channel.label}
+            </a>
+          ))}
+        </div>
+      </Container>
     </section>
   );
 }

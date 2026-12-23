@@ -9,11 +9,12 @@ export interface Experience {
   endDate?: string;
   /** emprego atual: período calculado até hoje ("Presente · X meses"). */
   current?: boolean;
+  /** contexto da empresa e do papel, em uma ou duas frases. */
   description: Record<Lang, string>;
-  /** bullets de responsabilidades / conquistas. */
+  /** o principal resultado, em destaque. */
+  result: Record<Lang, string>;
+  /** o que sustenta o resultado. */
   highlights: Record<Lang, string[]>;
-  /** tecnologias e competências usadas. */
-  tags: string[];
 }
 
 /** Edite com sua trajetória profissional. */
@@ -21,44 +22,31 @@ export const experiences: Experience[] = [
   {
     company: "cVortex",
     role: {
-      pt: "Analista de Suporte e Sucesso do Cliente",
-      en: "Support & Customer Success Analyst",
+      pt: "Analista de Suporte",
+      en: "Support Analyst",
     },
     startDate: "2026-02-10",
     current: true,
     description: {
-      pt: "Na cVortex, plataforma omnichannel SaaS impulsionada por IA, atuo na ponta entre cliente, produto e engenharia: unindo suporte técnico, sucesso do cliente e o desenvolvimento de soluções internas que geram eficiência e ganho de tempo.",
-      en: "At cVortex, an AI-powered omnichannel SaaS platform, I work at the intersection of customer, product and engineering: combining technical support, customer success and building internal tools that drive efficiency and save time.",
+      pt: "Plataforma SaaS omnichannel com IA. Atuo entre cliente, produto e engenharia.",
+      en: "An omnichannel SaaS platform with AI. I work between customers, product and engineering.",
+    },
+    result: {
+      pt: "Cerca de 20 horas por semana economizadas para a equipe com automações que criei.",
+      en: "About 20 hours a week saved for the team with automations I built.",
     },
     highlights: {
       pt: [
-        "Automações e aplicações internas em Python que eliminaram trabalho manual recorrente de configuração da plataforma, economizando cerca de 20 horas semanais da equipe",
-        "Integração da API do Google Gemini em um chatbot de atendimento automático e evolução de uma aplicação de RAG existente, ajustando o pipeline de recuperação de contexto para respostas mais precisas",
-        "Integração e consumo de APIs REST e GraphQL, com consultas SQL para diagnóstico e suporte ao produto",
-        "Diagnóstico e resolução de problemas em workflows complexos da plataforma junto ao time de engenharia",
-        "Contato direto com produto e engenharia, com domínio das regras de negócio da plataforma",
+        "Aplicações internas em Python e NestJS que substituíram configurações manuais recorrentes",
+        "Integrações com LLMs nos agentes de IA da plataforma: tool calling, RAG e prompts ajustados em casos reais de clientes",
+        "Investigação de problemas em produção com SQL e as APIs REST e GraphQL",
       ],
       en: [
-        "Python automations and internal apps that removed recurring manual platform setup work, saving the team around 20 hours a week",
-        "Integrated the Google Gemini API into an automated support chatbot and evolved an existing RAG application, tuning the context retrieval pipeline for more accurate answers",
-        "Integrate and consume REST and GraphQL APIs, writing SQL queries for product diagnosis and support",
-        "Diagnose and fix problems in complex platform workflows alongside the engineering team",
-        "Direct contact with product and engineering, with a strong grasp of the platform's business rules",
+        "Internal apps in Python and NestJS that replaced recurring manual setup",
+        "LLM integrations in the platform's AI agents: tool calling, RAG and prompts tuned on real customer cases",
+        "Production issues investigated with SQL and the REST and GraphQL APIs",
       ],
     },
-    tags: [
-      "AI",
-      "SQL",
-      "REST",
-      "GraphQL",
-      "Python",
-      "Gemini",
-      "RAG",
-      "Troubleshooting",
-      "Workflows",
-      "Automation",
-      "Integrations",
-    ],
   },
 ];
 
