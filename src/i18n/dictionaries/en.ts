@@ -68,7 +68,7 @@ export const en: Dictionary = {
     demo: "Open live demo",
     docs: "API docs",
     details: "More technical details",
-    shots: "Screenshots",
+    views: "Views",
     architecture: "Architecture",
     askCode: "Ask to see the code",
     privateRepo: "Private repository",

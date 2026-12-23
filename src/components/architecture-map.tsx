@@ -19,7 +19,7 @@ export function ArchitectureMap({
   return (
     <ol
       aria-label={label}
-      className="border border-border-strong bg-card p-4.5 sm:p-7"
+      className="p-4.5 sm:p-7"
     >
       {layers.map((layer) => (
         <li key={layer.name.en}>

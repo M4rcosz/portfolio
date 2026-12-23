@@ -2,8 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import type { Project } from "@/lib/projects";
-import { ArchitectureMap } from "@/components/architecture-map";
-import { ProjectShots } from "@/components/project-shots";
+import { ProjectVisual } from "@/components/project-visual";
 import { Section, textLink } from "@/components/panel";
 import { buttonVariants } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/provider";
@@ -27,7 +26,7 @@ function ProjectCase({ project, flip }: { project: Project; flip: boolean }) {
     >
       <div
         className={cn(
-          "grid items-center gap-9 lg:gap-14",
+          "grid items-start gap-9 lg:gap-14",
           flip
             ? "lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
             : "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]",
@@ -92,13 +91,7 @@ function ProjectCase({ project, flip }: { project: Project; flip: boolean }) {
           ) : null}
         </div>
 
-        {project.shots ? <ProjectShots shots={project.shots} /> : null}
-        {project.architecture ? (
-          <ArchitectureMap
-            layers={project.architecture}
-            label={`${t.projects.architecture}: ${project.name}`}
-          />
-        ) : null}
+        <ProjectVisual project={project} />
       </div>
 
       <ul className="mt-9 grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">

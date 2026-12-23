@@ -66,7 +66,7 @@ export const pt = {
     demo: "Abrir demo",
     docs: "Docs da API",
     details: "Mais detalhes técnicos",
-    shots: "Capturas de tela",
+    views: "Visualizações",
     architecture: "Arquitetura",
     askCode: "Pedir para ver o código",
     privateRepo: "Repositório privado",

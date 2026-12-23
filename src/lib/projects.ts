@@ -11,7 +11,7 @@ export interface ProjectRepo {
 /** estado do serviço: no ar ou em construção. */
 export type ProjectStatus = "live" | "building";
 
-/** Captura de tela do projeto; com mais de uma, viram abas. */
+/** Captura de tela do projeto. */
 export interface ProjectShot {
   id: string;
   label: Record<Lang, string>;
@@ -58,7 +58,7 @@ export interface Project {
    * acesso de leitura ao repo), mas os links de código nunca são exibidos.
    */
   private?: boolean;
-  /** visual do projeto: capturas de tela ou diagrama de arquitetura. */
+  /** visuais do projeto; com mais de um, cada um vira um botão. */
   shots?: ProjectShot[];
   architecture?: ArchitectureLayer[];
 }
@@ -267,6 +267,20 @@ export const projects: Project[] = [
       },
     ],
     private: true,
+    shots: [
+      {
+        id: "inbox",
+        label: { pt: "Painel do agente", en: "Agent dashboard" },
+        alt: {
+          pt: "Caixa de entrada do zNuvo com uma conversa aberta (dados de exemplo)",
+          en: "zNuvo inbox with an open conversation (sample data)",
+        },
+        src: {
+          pt: "/projects/znuvo-inbox-pt.webp",
+          en: "/projects/znuvo-inbox-en.webp",
+        },
+      },
+    ],
     architecture: [
       {
         name: { pt: "Clientes", en: "Clients" },

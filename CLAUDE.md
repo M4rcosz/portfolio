@@ -36,7 +36,7 @@ src/
     logo.tsx          # monograma "Mz" (currentColor)
     command-palette.tsx # paleta ⌘K / Ctrl+K (seções, CV, copiar e-mail, redes, idioma) + eventos globais
     panel.tsx         # primitivas: Container, Section (título com "/"), StatusMark, Kbd, textLink
-    project-shots.tsx # capturas de tela do projeto, trocadas por botões
+    project-visual.tsx # capturas de tela e diagrama do projeto, trocados por botões
     architecture-map.tsx # diagrama em camadas (dados em projects.ts)
     scramble-text.tsx # texto que "decifra" na entrada (nome do hero)
     resume-preview.tsx # botão "Ver CV" + painel lateral com o PDF (abre também pela paleta)
@@ -65,7 +65,7 @@ src/
 ## Onde editar conteúdo
 
 - **Textos das seções (PT/EN):** `src/i18n/dictionaries/{pt,en}.ts` — manter as duas chaves em sincronia (o tipo `Dictionary` vem de `pt.ts`).
-- **Projetos:** `src/lib/projects.ts`. Cada projeto tem `tagline`, `description`, `decisions` (quatro, título + texto), `stack`; opcionais: `facts` (números do painel do hero), `details` (bloco recolhido), `demoUrl`, `demoNote`, `docsUrl`, `repos: [{ label, url, ref? }]` (os stats do GitHub são somados e `ref` escolhe a branch), `private` (stats lidos com `GITHUB_TOKEN`, links de código ocultos), `shots` (capturas 16:9 em `public/projects/`, por idioma) ou `architecture` (diagrama em camadas). Não importe `projects` como valor em componentes client: as URLs de repos privados iriam para o bundle (passe por prop, a partir do servidor).
+- **Projetos:** `src/lib/projects.ts`. Cada projeto tem `tagline`, `description`, `decisions` (quatro, título + texto), `stack`; opcionais: `facts` (números do painel do hero), `details` (bloco recolhido), `demoUrl`, `demoNote`, `docsUrl`, `repos: [{ label, url, ref? }]` (os stats do GitHub são somados e `ref` escolhe a branch), `private` (stats lidos com `GITHUB_TOKEN`, links de código ocultos), `shots` (capturas 16:9 em `public/projects/`, por idioma; use dados de exemplo) e `architecture` (diagrama em camadas). Não importe `projects` como valor em componentes client: as URLs de repos privados iriam para o bundle (passe por prop, a partir do servidor).
 - **Skills:** `src/lib/skills.ts` (rótulos dos grupos ficam no dicionário em `skills.groups`).
 - **Contato/identidade:** `src/lib/site.ts`.
 
