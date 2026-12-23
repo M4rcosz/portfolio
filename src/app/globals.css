@@ -96,9 +96,13 @@ body {
   overflow-x: hidden;
 }
 
-::selection {
-  background-color: rgba(225, 29, 42, 0.35);
-  color: #ffffff;
+/* em @layer base para que uma seção possa trocar com `selection:*`
+   (sem layer, esta regra venceria os utilitários) */
+@layer base {
+  ::selection {
+    background-color: rgba(225, 29, 42, 0.35);
+    color: #ffffff;
+  }
 }
 
 /* superfícies do navegador no tema: foco, caret, sublinhado, números */
