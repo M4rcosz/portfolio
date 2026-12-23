@@ -10,9 +10,9 @@ import { buttonVariants } from "@/components/ui/button";
 import { ResumePreview } from "@/components/resume-preview";
 import { Container } from "@/components/panel";
 
-/** contorno branco sobre o bloco rubro. */
-const onRed =
-  "text-primary-foreground [--fill:var(--primary)] [--line:var(--primary-foreground)] hover:[--fill:var(--background)]";
+/** contorno preto sobre o bloco branco; no hover o botão fica preto. */
+const onWhite =
+  "text-background [--fill:var(--foreground)] [--line:var(--background)] hover:text-foreground hover:[--fill:var(--background)] hover:[--line:var(--background)]";
 
 export function Contact() {
   const t = useT();
@@ -32,7 +32,7 @@ export function Contact() {
     <section
       id="contact"
       aria-labelledby="contact-title"
-      className="scroll-mt-16 bg-primary py-18 text-primary-foreground selection:bg-background sm:py-32"
+      className="scroll-mt-16 bg-foreground py-18 text-background selection:bg-primary selection:text-primary-foreground sm:py-32"
     >
       <Container>
         <h2
@@ -48,10 +48,7 @@ export function Contact() {
         <div className="mt-9 flex flex-wrap gap-x-4 gap-y-3.5">
           <a
             href={`mailto:${site.email}`}
-            className={cn(
-              buttonVariants({ size: "lg" }),
-              "bg-background text-foreground hover:bg-secondary",
-            )}
+            className={buttonVariants({ size: "lg" })}
           >
             {site.email}
           </a>
@@ -62,7 +59,7 @@ export function Contact() {
             className={cn(
               buttonVariants({ variant: "outline", size: "icon" }),
               "size-[50px]",
-              onRed,
+              onWhite,
             )}
           >
             {copied ? <Check /> : <Copy />}
@@ -70,7 +67,7 @@ export function Contact() {
           <span aria-live="polite" className="sr-only">
             {copied ? t.console.copied : ""}
           </span>
-          <ResumePreview variant="outline" className={onRed} />
+          <ResumePreview variant="outline" className={onWhite} />
           {[
             { href: site.linkedin, label: "LinkedIn" },
             { href: site.github, label: "GitHub" },
@@ -80,7 +77,7 @@ export function Contact() {
               href={channel.href}
               target="_blank"
               rel="noopener noreferrer"
-              className={cn(buttonVariants({ variant: "outline", size: "lg" }), onRed)}
+              className={cn(buttonVariants({ variant: "outline", size: "lg" }), onWhite)}
             >
               {channel.label}
             </a>
