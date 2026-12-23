@@ -18,6 +18,7 @@ pnpm dev      # servidor de desenvolvimento (http://localhost:3000)
 pnpm build    # build de produção
 pnpm start    # serve o build
 pnpm lint     # eslint
+pnpm test     # testes (node --test, em tests/)
 ```
 
 ## Estrutura
