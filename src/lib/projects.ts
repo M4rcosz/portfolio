@@ -63,128 +63,8 @@ export interface Project {
   architecture?: ArchitectureLayer[];
 }
 
-/** Edite esta lista com seus projetos (textos sempre em pt e en). */
+/** Edite esta lista com seus projetos (textos sempre em pt e en). A ordem aqui é a do site. */
 export const projects: Project[] = [
-  {
-    slug: "nexio",
-    name: "Nexio",
-    status: "live",
-    tagline: {
-      pt: "Plataforma para restaurantes, API e web",
-      en: "Restaurant platform, API and web",
-    },
-    description: {
-      pt: "Feita para redes de restaurantes com várias unidades: pedidos por app, web, totem, balcão e retirada, além de pagamentos e fidelidade. Projetei e coloquei no ar sozinho, do banco de dados ao deploy.",
-      en: "Built for restaurant chains with many units: orders from app, web, kiosk, counter and pickup, plus payments and loyalty. I designed and shipped it alone, from the database to the deploy.",
-    },
-    facts: { tests: 1943, contexts: 9 },
-    decisions: {
-      pt: [
-        {
-          title: "9 bounded contexts",
-          text: "Clean Architecture e DDD com domínio puro. Os contextos só conversam entre si por portas.",
-        },
-        {
-          title: "Pagamentos idempotentes",
-          text: "O webhook assinado é a fonte da verdade. Uma chamada repetida nunca cobra duas vezes, e dinheiro nunca é float.",
-        },
-        {
-          title: "Estoque como ledger",
-          text: "O saldo é a soma das transações, com dedução atômica na criação do pedido.",
-        },
-        {
-          title: "1.943 testes automatizados",
-          text: "1.846 unitários e 97 de ponta a ponta, com CI a cada push, junto de lint e type-check.",
-        },
-      ],
-      en: [
-        {
-          title: "9 bounded contexts",
-          text: "Clean Architecture and DDD with a pure domain. Contexts only talk to each other through ports.",
-        },
-        {
-          title: "Idempotent payments",
-          text: "A signed webhook is the source of truth. A repeated call never charges twice, and money is never a float.",
-        },
-        {
-          title: "Inventory as a ledger",
-          text: "Stock is the sum of its transactions, deducted atomically when the order is created.",
-        },
-        {
-          title: "1,943 automated tests",
-          text: "1,846 unit and 97 end-to-end, run by CI on every push along with lint and type-check.",
-        },
-      ],
-    },
-    details: {
-      pt: [
-        "Preço do pedido calculado no servidor, com máquina de estados e optimistic locking em cada transição",
-        "JWT com refresh token rotativo e detecção de reúso, argon2 e RBAC com escopo por unidade",
-        "Assistente de IA medido por token: débito de saldo e registro de consumo na mesma transação",
-        "Paginação keyset e upload direto ao storage por URL assinada",
-        "Web app em Next.js com área do cliente, PDV, totem e admin, em português e inglês",
-      ],
-      en: [
-        "Orders priced on the server, with a state machine and optimistic locking on every transition",
-        "JWT with rotating refresh tokens and reuse detection, argon2, and RBAC scoped per unit",
-        "AI assistant metered by token: balance debit and usage record in the same transaction",
-        "Keyset pagination and direct-to-storage upload via signed URL",
-        "Next.js web app with customer area, POS, kiosk and admin, in Portuguese and English",
-      ],
-    },
-    stack: [
-      "NestJS",
-      "TypeScript",
-      "PostgreSQL",
-      "Prisma",
-      "Next.js",
-      "Docker",
-      "GitHub Actions",
-    ],
-    demoUrl: "https://nexio-frontend-wheat.vercel.app/",
-    demoNote: {
-      pt: "O servidor da demo dorme quando está ocioso, então o primeiro acesso pode levar até um minuto.",
-      en: "The demo server sleeps when idle, so the first load can take up to a minute.",
-    },
-    docsUrl: "https://nexios-core.onrender.com/api/docs",
-    repos: [
-      {
-        label: { pt: "Código da API", en: "API code" },
-        url: "https://github.com/M4rcosz/nexio-core",
-        ref: "main",
-      },
-      {
-        label: { pt: "Código da web", en: "Web code" },
-        url: "https://github.com/M4rcosz/nexio-frontend",
-      },
-    ],
-    shots: [
-      {
-        id: "web",
-        label: { pt: "Web app", en: "Web app" },
-        alt: {
-          pt: "Página inicial do Nexio, com busca no catálogo e escolha da unidade",
-          en: "Nexio home page, with catalog search and the unit picker",
-        },
-        src: {
-          pt: "/projects/nexio-web-pt.webp",
-          en: "/projects/nexio-web-en.webp",
-        },
-      },
-      {
-        id: "api",
-        label: { pt: "Docs da API", en: "API docs" },
-        alt: {
-          pt: "Documentação da API do Nexio no Swagger",
-          en: "Nexio API documentation in Swagger",
-        },
-        src: {
-          pt: "/projects/nexio-api.webp",
-          en: "/projects/nexio-api.webp",
-        },
-      },
-    ],
-  },
   {
     slug: "znuvo",
     name: "zNuvo",
@@ -342,6 +222,126 @@ export const projects: Project[] = [
           },
         ],
         highlight: true,
+      },
+    ],
+  },
+  {
+    slug: "nexio",
+    name: "Nexio",
+    status: "live",
+    tagline: {
+      pt: "Plataforma para restaurantes, API e web",
+      en: "Restaurant platform, API and web",
+    },
+    description: {
+      pt: "Feita para redes de restaurantes com várias unidades: pedidos por app, web, totem, balcão e retirada, além de pagamentos e fidelidade. Projetei e coloquei no ar sozinho, do banco de dados ao deploy.",
+      en: "Built for restaurant chains with many units: orders from app, web, kiosk, counter and pickup, plus payments and loyalty. I designed and shipped it alone, from the database to the deploy.",
+    },
+    facts: { tests: 1943, contexts: 9 },
+    decisions: {
+      pt: [
+        {
+          title: "9 bounded contexts",
+          text: "Clean Architecture e DDD com domínio puro. Os contextos só conversam entre si por portas.",
+        },
+        {
+          title: "Pagamentos idempotentes",
+          text: "O webhook assinado é a fonte da verdade. Uma chamada repetida nunca cobra duas vezes, e dinheiro nunca é float.",
+        },
+        {
+          title: "Estoque como ledger",
+          text: "O saldo é a soma das transações, com dedução atômica na criação do pedido.",
+        },
+        {
+          title: "1.943 testes automatizados",
+          text: "1.846 unitários e 97 de ponta a ponta, com CI a cada push, junto de lint e type-check.",
+        },
+      ],
+      en: [
+        {
+          title: "9 bounded contexts",
+          text: "Clean Architecture and DDD with a pure domain. Contexts only talk to each other through ports.",
+        },
+        {
+          title: "Idempotent payments",
+          text: "A signed webhook is the source of truth. A repeated call never charges twice, and money is never a float.",
+        },
+        {
+          title: "Inventory as a ledger",
+          text: "Stock is the sum of its transactions, deducted atomically when the order is created.",
+        },
+        {
+          title: "1,943 automated tests",
+          text: "1,846 unit and 97 end-to-end, run by CI on every push along with lint and type-check.",
+        },
+      ],
+    },
+    details: {
+      pt: [
+        "Preço do pedido calculado no servidor, com máquina de estados e optimistic locking em cada transição",
+        "JWT com refresh token rotativo e detecção de reúso, argon2 e RBAC com escopo por unidade",
+        "Assistente de IA medido por token: débito de saldo e registro de consumo na mesma transação",
+        "Paginação keyset e upload direto ao storage por URL assinada",
+        "Web app em Next.js com área do cliente, PDV, totem e admin, em português e inglês",
+      ],
+      en: [
+        "Orders priced on the server, with a state machine and optimistic locking on every transition",
+        "JWT with rotating refresh tokens and reuse detection, argon2, and RBAC scoped per unit",
+        "AI assistant metered by token: balance debit and usage record in the same transaction",
+        "Keyset pagination and direct-to-storage upload via signed URL",
+        "Next.js web app with customer area, POS, kiosk and admin, in Portuguese and English",
+      ],
+    },
+    stack: [
+      "NestJS",
+      "TypeScript",
+      "PostgreSQL",
+      "Prisma",
+      "Next.js",
+      "Docker",
+      "GitHub Actions",
+    ],
+    demoUrl: "https://nexio-frontend-wheat.vercel.app/",
+    demoNote: {
+      pt: "O servidor da demo dorme quando está ocioso, então o primeiro acesso pode levar até um minuto.",
+      en: "The demo server sleeps when idle, so the first load can take up to a minute.",
+    },
+    docsUrl: "https://nexios-core.onrender.com/api/docs",
+    repos: [
+      {
+        label: { pt: "Código da API", en: "API code" },
+        url: "https://github.com/M4rcosz/nexio-core",
+        ref: "main",
+      },
+      {
+        label: { pt: "Código da web", en: "Web code" },
+        url: "https://github.com/M4rcosz/nexio-frontend",
+      },
+    ],
+    shots: [
+      {
+        id: "web",
+        label: { pt: "Web app", en: "Web app" },
+        alt: {
+          pt: "Página inicial do Nexio, com busca no catálogo e escolha da unidade",
+          en: "Nexio home page, with catalog search and the unit picker",
+        },
+        src: {
+          pt: "/projects/nexio-web-pt.webp",
+          en: "/projects/nexio-web-en.webp",
+        },
+      },
+      {
+        id: "api",
+        label: { pt: "Docs da API", en: "API docs" },
+        alt: {
+          pt: "Documentação da API do Nexio no Swagger",
+          en: "Nexio API documentation in Swagger",
+        },
+        src: {
+          pt: "/projects/nexio-api.webp",
+          en: "/projects/nexio-api.webp",
+        },
       },
     ],
   },
